@@ -2,12 +2,19 @@ import { CheckIcon } from "../components/icons";
 import TopNav from "../components/TopNav";
 import Footer from "../components/Footer";
 import AccentBar from "../components/AccentBar";
-import { CONFIRMED_STAY, MANAGER_MAILTO, PRICING, PRICING_NOTES, MANAGER } from "../data/mockData";
+import { MANAGER_MAILTO, PRICING, PRICING_NOTES, MANAGER, PROPERTY_NAME, PROPERTY_ADDRESS } from "../config/siteConfig";
+import { formatIsoDate } from "../utils/dates";
 import cfIcon from "../assets/cf-icon.png";
 import cfStayPhoto from "../imports/_M0A6154.webp";
 import cfBand from "../assets/second-bedroom.webp";
 
 export default function Confirmed() {
+  const confirmedStay = [
+    { label: "Property", value: PROPERTY_NAME },
+    { label: "Address", value: PROPERTY_ADDRESS },
+    { label: "Move in date", value: "Awaiting your confirmed resident record" },
+    { label: "Length of stay", value: "Confirmed by lease" },
+  ];
   return (
     <div className="min-h-full bg-white">
       <title>Your stay is confirmed | LuxeLife Properties</title>
@@ -103,7 +110,7 @@ export default function Confirmed() {
               <img width={2000} height={1333} src={cfStayPhoto} alt="Living room, kitchen, and loft at The Sacramento Condo." style={{ marginTop: "1.25rem", width: "100%", aspectRatio: "16/10", objectFit: "cover", borderRadius: "0.75rem", display: "block" }} />
 
               <dl className="mt-6 space-y-3 text-[15px]">
-                {CONFIRMED_STAY.map((r) => (
+                {confirmedStay.map((r) => (
                   <div key={r.label} className="flex justify-between gap-4">
                     <dt className="text-[#737373]">{r.label}</dt>
                     <dd className="text-right font-medium text-ink">{r.value}</dd>

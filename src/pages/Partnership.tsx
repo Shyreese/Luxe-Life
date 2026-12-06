@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import TopNav from "../components/TopNav";
 import Footer from "../components/Footer";
-import { MANAGER_MAILTO, MANAGER, PROPERTY_ADDRESS, PROPERTY_NAME } from "../data/mockData";
+import { MANAGER_MAILTO, MANAGER, PROPERTY_ADDRESS, PROPERTY_NAME } from "../config/siteConfig";
 
 import hero01 from "../assets/hero-01.webp";
 import hero02 from "../assets/hero-02.webp";

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../utils/supabase";
 
-type ResidentStatus = "pending" | "active" | "ended";
+type ResidentStatus = "approved" | "pending" | "active" | "ended" | "canceled";
 
 type Resident = {
   id: string;
@@ -12,6 +12,13 @@ type Resident = {
   move_in: string | null;
   stay_end: string | null;
   status: ResidentStatus;
+  property_address: string | null;
+  parking_summary: string | null;
+  parking_walkthrough: string | null;
+  building_entry_code: string | null;
+  unit_door_code: string | null;
+  wifi_name: string | null;
+  wifi_password: string | null;
 };
 
 type ResidentForm = Omit<Resident, "id"> & { id?: string };
@@ -60,7 +67,14 @@ const EMPTY_FORM: ResidentForm = {
   property_name: "The Sacramento Condo",
   move_in: "",
   stay_end: "",
-  status: "pending",
+  status: "approved",
+  property_address: "",
+  parking_summary: "",
+  parking_walkthrough: "",
+  building_entry_code: "",
+  unit_door_code: "",
+  wifi_name: "",
+  wifi_password: "",
 };
 
 const inputClass =
@@ -97,7 +111,7 @@ export default function Admin() {
     setError("");
     const { data, error: queryError } = await supabase
       .from("residents")
-      .select("id, email, full_name, phone, property_name, move_in, stay_end, status")
+      .select("id, email, full_name, phone, property_name, property_address, move_in, stay_end, status, parking_summary, parking_walkthrough, building_entry_code, unit_door_code, wifi_name, wifi_password")
       .order("full_name");
 
     if (queryError) {
@@ -151,13 +165,14 @@ export default function Admin() {
   function reviewInquiry(inquiry: AdminInquiry) {
     const isForGuest = inquiry.booking_for === "someone";
     setForm({
+      ...EMPTY_FORM,
       full_name: (isForGuest ? inquiry.guest_name : null) || inquiry.full_name,
       email: (isForGuest ? inquiry.guest_email : null) || inquiry.email,
       phone: (isForGuest ? inquiry.guest_phone : null) || inquiry.phone || "",
       property_name: "The Sacramento Condo",
       move_in: inquiry.move_in || "",
       stay_end: "",
-      status: "pending",
+      status: "approved",
     });
     setSourceInquiryId(inquiry.id);
     setNotice("");
@@ -311,14 +326,21 @@ export default function Admin() {
     setError("");
     setNotice("");
 
-    const payload = {
+    const payload: Omit<Resident, "id"> = {
       email: form.email.trim().toLowerCase(),
       full_name: form.full_name.trim(),
       phone: form.phone?.trim() || null,
       property_name: form.property_name.trim(),
       move_in: form.move_in || null,
       stay_end: form.stay_end || null,
-      status: form.status,
+      status: sourceInquiryId && !form.id ? "approved" : form.status,
+      property_address: form.property_address?.trim() || null,
+      parking_summary: form.parking_summary?.trim() || null,
+      parking_walkthrough: form.parking_walkthrough?.trim() || null,
+      building_entry_code: form.building_entry_code?.trim() || null,
+      unit_door_code: form.unit_door_code?.trim() || null,
+      wifi_name: form.wifi_name?.trim() || null,
+      wifi_password: form.wifi_password?.trim() || null,
     };
 
     const isNewInquiry = Boolean(sourceInquiryId && !form.id);
@@ -337,6 +359,21 @@ export default function Admin() {
       });
       saveError = saveResult.error;
       residentId = saveResult.data ?? undefined;
+      if (!saveError && residentId) {
+        const accessResult = await supabase
+          .from("residents")
+          .update({
+            property_address: payload.property_address,
+            parking_summary: payload.parking_summary,
+            parking_walkthrough: payload.parking_walkthrough,
+            building_entry_code: payload.building_entry_code,
+            unit_door_code: payload.unit_door_code,
+            wifi_name: payload.wifi_name,
+            wifi_password: payload.wifi_password,
+          })
+          .eq("id", residentId);
+        saveError = accessResult.error;
+      }
     } else if (form.id) {
       const saveResult = await supabase.from("residents").update(payload).eq("id", form.id);
       saveError = saveResult.error;
@@ -369,7 +406,7 @@ export default function Admin() {
 
     setNotice(
       isNewInquiry
-        ? "Inquiry approved and resident stay added."
+        ? "Inquiry approved. The resident stay will become active on the move-in date."
         : form.id
           ? "Resident details updated."
           : "Resident added.",
@@ -417,7 +454,7 @@ export default function Admin() {
             <div>
               <h2 className="text-xl font-semibold">Incoming inquiries</h2>
               <p className="mt-1 text-sm text-body">
-                Review an inquiry, edit the stay details, then save it to add a pending resident stay.
+                Review an inquiry and approve it to add a resident stay. Approved stays become active on the move-in date.
               </p>
             </div>
             <button
@@ -542,7 +579,7 @@ export default function Admin() {
                 <p className="mt-2 text-body">Organization: {selectedInquiry.guest_org}</p>
               )}
               <p className="mt-2 text-body">
-                Saving will add this resident stay and mark the inquiry as added to residents.
+                Approving will add this resident stay as pending. It becomes active on the move-in date.
               </p>
             </div>
           )}
@@ -589,12 +626,37 @@ export default function Admin() {
               />
             </label>
             <label className="text-sm font-medium">
+              Property address
+              <input
+                className={inputClass}
+                value={form.property_address ?? ""}
+                onChange={(event) => updateField("property_address", event.target.value)}
+              />
+            </label>
+            <label className="text-sm font-medium">
+              Parking summary
+              <input
+                className={inputClass}
+                value={form.parking_summary ?? ""}
+                onChange={(event) => updateField("parking_summary", event.target.value)}
+              />
+            </label>
+            <label className="text-sm font-medium">
+              Parking walkthrough
+              <input
+                className={inputClass}
+                value={form.parking_walkthrough ?? ""}
+                onChange={(event) => updateField("parking_walkthrough", event.target.value)}
+              />
+            </label>
+            <label className="text-sm font-medium">
               Move-in date
               <input
                 className={inputClass}
                 type="date"
                 value={form.move_in ?? ""}
                 onChange={(event) => updateField("move_in", event.target.value)}
+                required={Boolean(sourceInquiryId && !form.id)}
               />
             </label>
             <label className="text-sm font-medium">
@@ -607,25 +669,58 @@ export default function Admin() {
                 onChange={(event) => updateField("stay_end", event.target.value)}
               />
             </label>
-            <label className="text-sm font-medium md:col-span-2">
-              Portal access
-              <select
+            <label className="text-sm font-medium">
+              Building entrance code
+              <input
                 className={inputClass}
-                value={form.status}
-                onChange={(event) => {
-                  if (event.target.value === "rejected") {
-                    void rejectSelectedInquiry();
-                    return;
-                  }
-                  updateField("status", event.target.value as ResidentStatus);
-                }}
-              >
-                <option value="pending">Pending confirmation</option>
-                <option value="active">Active resident</option>
-                <option value="ended">Stay ended</option>
-                {sourceInquiryId && !form.id && <option value="rejected">Rejected</option>}
-              </select>
+                value={form.building_entry_code ?? ""}
+                onChange={(event) => updateField("building_entry_code", event.target.value)}
+                autoComplete="off"
+              />
             </label>
+            <label className="text-sm font-medium">
+              Unit door code
+              <input
+                className={inputClass}
+                value={form.unit_door_code ?? ""}
+                onChange={(event) => updateField("unit_door_code", event.target.value)}
+                autoComplete="off"
+              />
+            </label>
+            <label className="text-sm font-medium">
+              Wifi network
+              <input
+                className={inputClass}
+                value={form.wifi_name ?? ""}
+                onChange={(event) => updateField("wifi_name", event.target.value)}
+                autoComplete="off"
+              />
+            </label>
+            <label className="text-sm font-medium">
+              Wifi password
+              <input
+                className={inputClass}
+                value={form.wifi_password ?? ""}
+                onChange={(event) => updateField("wifi_password", event.target.value)}
+                autoComplete="off"
+              />
+            </label>
+            {!(sourceInquiryId && !form.id) && (
+              <label className="text-sm font-medium md:col-span-2">
+                Portal access
+                <select
+                  className={inputClass}
+                  value={form.status}
+                  onChange={(event) => updateField("status", event.target.value as ResidentStatus)}
+                >
+                  <option value="approved">Approved</option>
+                  <option value="pending">Pending</option>
+                  <option value="active">Active resident</option>
+                  <option value="ended">Stay ended</option>
+                  <option value="canceled">Canceled</option>
+                </select>
+              </label>
+            )}
             {sourceInquiryId && !form.id && (
               <div className="md:col-span-2">
                 <button
@@ -726,7 +821,15 @@ export default function Admin() {
                 disabled={saving}
                 className="min-h-11 rounded-lg bg-terracotta px-5 py-2 font-semibold text-white hover:bg-terracotta-deep disabled:opacity-60"
               >
-                {saving ? "Saving..." : form.id ? "Save changes" : "Add stay"}
+                {saving
+                  ? sourceInquiryId && !form.id
+                    ? "Approving..."
+                    : "Saving..."
+                  : sourceInquiryId && !form.id
+                    ? "Approve stay"
+                    : form.id
+                      ? "Save changes"
+                      : "Add stay"}
               </button>
               {form.id && (
                 <button

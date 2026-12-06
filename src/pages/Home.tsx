@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { CloseIcon, PlusIcon } from "../components/icons";
 import TopNav from "../components/TopNav";
 import Footer from "../components/Footer";
-import { PRICING, PRICING_NOTES, COMPARE_HOTEL_MONTHLY, PROPERTY_ADDRESS } from "../data/mockData";
+import { PRICING, PRICING_NOTES, COMPARE_HOTEL_MONTHLY, PROPERTY_ADDRESS } from "../config/siteConfig";
 import HeroPattern from "../components/HeroPattern";
 
 import hero01 from "../assets/hero-01.webp";

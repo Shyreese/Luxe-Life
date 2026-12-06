@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { formatIsoDate, PRICING, PRICING_NOTES } from "../data/mockData";
+import { PRICING, PRICING_NOTES } from "../config/siteConfig";
+import { formatIsoDate } from "../utils/dates";
 import { CheckBullet } from "../components/icons";
 import TopNav from "../components/TopNav";
 import Footer from "../components/Footer";

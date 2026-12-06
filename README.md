@@ -60,7 +60,9 @@ The resident routes require an active Supabase session. Sensitive data still nee
 | Router and root layout | `src/router.tsx` |
 | Shared components (TopNav, Footer, AccentBar, HeroPattern, PropertyGallery) | `src/components` |
 | Icons | `src/components/icons.tsx` |
-| Mock data, pricing, access codes, helpers | `src/data/mockData.ts` |
+| Public site configuration and pricing | `src/config/siteConfig.ts` |
+| Nearby places | `src/data/nearbyPlaces.ts` |
+| Date and stay helpers | `src/utils/dates.ts` |
 | Images imported by code (WebP, a few PNG icons, logo) | `src/assets` and `src/imports` |
 | Fonts | `src/fonts` |
 | Global CSS, theme tokens, font faces | `src/index.css` |
@@ -119,12 +121,13 @@ create policy "authenticated users can submit inquiries"
 * [ ] Apply `supabase/migrations/20261125210000_archive_reviewed_inquiries.sql` after the admin inquiry review migration. Approved inquiries are deleted when added as resident stays; rejected inquiries are moved to `public.rejected_inquiries`.
 * [ ] Apply `supabase/migrations/20261125220000_normalize_resident_account_emails.sql` to normalize older resident email values so stays with different email casing link to the same sign-in account.
 * [ ] Apply `supabase/migrations/20261125000000_end_expired_resident_stays.sql` to enable the daily Supabase job that changes active stays to ended after their move-out date passes. It runs shortly after midnight Sacramento time.
+* [ ] Apply `supabase/migrations/20261126100000_activate_resident_stays_on_move_in.sql` to activate pending resident stays on their move-in date. Admin-approved inquiry stays are saved as pending and become active automatically on that date.
 * [x] In Supabase Auth settings, disable public user sign up, configure custom SMTP for delivery to real guest email addresses, and use `{{ .Token }}` in the email template for six digit codes. Inquiry, resident, and allowlisted administrator sign in is provisioned by the private `request-inquiry-otp` Edge Function; deploy it with `supabase functions deploy request-inquiry-otp`. Residents can sign in regardless of stay status.
 * [] Protect `/resident-hub`, `/walkthrough`, and `/confirmed` with a session check. Redirect signed out visitors to `/sign-in`.
-* [ ] Move access codes and the wifi password (`ACCESS` in `mockData.ts`) to a table with row level security. Show them only to a signed in resident with an active stay.
+* [ ] Apply `supabase/migrations/20261206000000_resident_stay_access_details.sql` and verify access-code columns are visible only through the existing resident RLS policies.
 * [x] Remove the demo resident PDFs from the public site so their URLs cannot expose resident paperwork.
 * [ ] Apply `supabase/migrations/20261122000000_private_resident_documents.sql`, `supabase/migrations/20261122000100_resident_document_read_access.sql`, `supabase/migrations/20261122000200_stay_lease_receipt_documents.sql`, and `supabase/migrations/20261122000300_fix_document_admin_check.sql` after the resident admin migrations. These create a private `resident-documents` bucket and restrict it to two PDFs per stay: `lease.pdf` and `payment-receipt.pdf`, up to 15 MB each. Administrators can manage stay documents; only the resident matching the stay ID and account email can read them, and only while the stay is active or ended. The final migration uses a restricted security-definer helper to check the administrator allowlist without granting residents access to `resident_admins`. In `/admin`, upload one lease and one payment receipt when adding or editing a resident stay. The Resident Hub lists these documents for all that resident's active and previous stays with five-minute signed links. Re-upload any required paperwork through `/admin` and attach it to the correct stay.
-* [ ] Save the Inquiry, Partnership, and Early access forms to tables. Generate Request IDs on the server (`generateRequestId` and `DEMO_REQUEST_ID` in `mockData.ts` are demo only).
+* [ ] Save the Partnership and Early access forms to tables. Generate inquiry Request IDs on the server instead of in the client.
 * [ ] Enable business email notifications: set the `RESEND_API_KEY` and a private `INQUIRY_WEBHOOK_SECRET` as Supabase Edge Function secrets, then deploy `send-inquiry-notification` with `supabase functions deploy send-inquiry-notification`. In **Database > Webhooks**, create an `INSERT` webhook for `public.inquiries` pointing to `https://<project-ref>.supabase.co/functions/v1/send-inquiry-notification` and add the `x-webhook-secret` header with the same secret. This sends a notification to `info@luxelp.com` for both public and signed-in inquiries. The function does not send guest confirmation emails.
 * [ ] Add spam protection: Turnstile or similar, a honeypot field, and a rate limit.
 * [ ] Save walkthrough progress per resident.
@@ -149,7 +152,7 @@ create policy "authenticated users can submit inquiries"
 * [ ] Oakland address
 * [ ] Deposit and cleaning fees
 * [ ] Max guests
-* [ ] Amy's real photo (set `PROPERTY_MANAGER_PHOTO` in `src/data/mockData.ts`)
+* [ ] Amy's real photo (set `PROPERTY_MANAGER_PHOTO` in `src/config/siteConfig.ts`)
 * [ ] Whether partners need a contract or a minimum volume
 * [ ] Review count, and confirmation that the reviews are real and may be shown
 * [ ] Sources for the competitor price comparison

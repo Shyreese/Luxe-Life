@@ -2,7 +2,7 @@ import { useLocation } from "react-router";
 import { CheckBullet } from "../components/icons";
 import TopNav from "../components/TopNav";
 import Footer from "../components/Footer";
-import { INQUIRY_SUMMARY, PRICING, PRICING_NOTES, MANAGER } from "../data/mockData";
+import { PRICING, PRICING_NOTES, MANAGER, PROPERTY_NAME } from "../config/siteConfig";
 import requestIcon from "../assets/ir-request-icon.png";
 import summaryLivingRoom from "../imports/_M0A6154.webp";
 import primaryBedroom from "../imports/_M0A6104.webp";
@@ -26,10 +26,10 @@ type SubmittedInquiry = {
 export default function InquiryReceived() {
   const submitted = (useLocation().state ?? {}) as SubmittedInquiry;
   const summary = {
-    property: INQUIRY_SUMMARY.property,
-    stayFor: submitted.stayFor || INQUIRY_SUMMARY.stayFor,
-    moveIn: submitted.moveIn || INQUIRY_SUMMARY.moveIn,
-    length: submitted.length || INQUIRY_SUMMARY.length,
+    property: PROPERTY_NAME,
+    stayFor: submitted.stayFor || "Yourself",
+    moveIn: submitted.moveIn || "Not selected",
+    length: submitted.length || "Not selected",
   };
   return (
     <div className="min-h-full bg-white">

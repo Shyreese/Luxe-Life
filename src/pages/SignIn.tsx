@@ -3,7 +3,7 @@ import TopNav from "../components/TopNav";
 import { useLocation, useNavigate } from "react-router";
 import { Link } from "react-router";
 import Footer from "../components/Footer";
-import { PHONE } from "../data/mockData";
+import { PHONE } from "../config/siteConfig";
 import { supabase } from "../utils/supabase";
 
 type Step = "email" | "code" | "success";
@@ -210,7 +210,7 @@ export default function SignIn() {
                 Sign in to your resident portal
               </h1>
               <p className="mt-3 text-[15px] leading-relaxed text-body">
-                Enter the email you used on your inquiry. If it matches an inquiry, we will send you a 6 digit code.
+                Your email identifies your account. Enter the email you used on your inquiries, and we will send you a 6 digit code.
               </p>
 
               <form onSubmit={handleSendCode} className="mt-7" noValidate>

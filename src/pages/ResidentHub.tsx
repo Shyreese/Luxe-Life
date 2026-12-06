@@ -7,7 +7,9 @@ import livingRoomPhoto from "../imports/_M0A6154.webp";
 import loftPhoto from "../imports/image-31.webp";
 import { supabase } from "../utils/supabase";
 
-import { ACCESS, EXTEND_MAILTO, formatIsoDate, ISSUE_MAILTO, MANAGER, MANAGER_MAILTO as MAILTO, NEARBY, PARKING, QUICK_ANSWERS, REMINDERS, PROPERTY_ADDRESS, pluralDays } from "../data/mockData";
+import { EXTEND_MAILTO, ISSUE_MAILTO, MANAGER, MANAGER_MAILTO as MAILTO, PROPERTY_ADDRESS } from "../config/siteConfig";
+import { NEARBY_PLACES as NEARBY } from "../data/nearbyPlaces";
+import { formatIsoDate, pluralDays } from "../utils/dates";
 
 type ResidentRecord = {
   id: string;
@@ -18,7 +20,13 @@ type ResidentRecord = {
   property_address: string | null;
   move_in: string | null;
   stay_end: string | null;
-  status: "pending" | "active" | "ended";
+  status: "approved" | "pending" | "active" | "ended" | "canceled";
+  parking_summary: string | null;
+  parking_walkthrough: string | null;
+  building_entry_code: string | null;
+  unit_door_code: string | null;
+  wifi_name: string | null;
+  wifi_password: string | null;
 };
 
 type ResidentDocumentType = "lease" | "payment-receipt";
@@ -118,6 +126,21 @@ const CATEGORIES = [
   { label: "Parks", icon: "parks" },
   { label: "Work spots", icon: "quiet" },
   { label: "Health", icon: "health" },
+];
+
+const QUICK_ANSWERS = [
+  {
+    q: "How do I pay rent?",
+    a: "Rent payment instructions are included in your lease and resident account.",
+  },
+  {
+    q: "What if I am locked out?",
+    a: "Contact your property manager for help. Door codes are available in your access details while your stay is active.",
+  },
+  {
+    q: "Who do I contact for maintenance?",
+    a: "Use Report an issue on your property card and your property manager will coordinate a fix.",
+  },
 ];
 
 // With no filter, a place listed under two categories appears once.
@@ -338,7 +361,7 @@ export default function ResidentHub() {
 
         const { data, error } = await supabase
           .from("residents")
-          .select("id, email, full_name, phone, property_name, property_address, move_in, stay_end, status")
+          .select("id, email, full_name, phone, property_name, property_address, move_in, stay_end, status, parking_summary, parking_walkthrough, building_entry_code, unit_door_code, wifi_name, wifi_password")
           .ilike("email", email.replace(/[\\%_]/g, "\\$&"))
           .order("move_in", { ascending: false, nullsFirst: false });
         if (error) throw error;
@@ -440,6 +463,7 @@ export default function ResidentHub() {
         .from("inquiries")
         .select("id, created_at, move_in, length, booking_for, guest_name")
         .eq("status", "pending")
+        .eq("email", accountEmail)
         .order("created_at", { ascending: false });
       if (error) throw error;
       if (active) setPendingInquiries((data ?? []) as PendingInquiry[]);
@@ -476,6 +500,24 @@ export default function ResidentHub() {
         return { daysSettled, daysRemaining: totalDays - daysSettled };
       })()
     : { daysSettled: 0, daysRemaining: 0 };
+
+  const accessDetails = resident
+    ? [
+        { label: "Stay ends", value: resident.stay_end ? formatIsoDate(resident.stay_end) : "Not set", secret: false },
+        { label: "Building entrance code", value: resident.building_entry_code || "Not available yet", secret: true },
+        { label: "Unit door code", value: resident.unit_door_code || "Not available yet", secret: true },
+        { label: "Wifi network", value: resident.wifi_name || "Not available yet", secret: false },
+        { label: "Wifi password", value: resident.wifi_password || "Not available yet", secret: true },
+      ]
+    : [];
+  const reminders = resident
+    ? [
+        ...(resident.move_in
+          ? [`Your move-in date is ${formatIsoDate(resident.move_in)}.`]
+          : ["Your move-in date has not been set yet."]),
+        "Your rent payment instructions are included with your lease.",
+      ]
+    : [];
 
   const nearby = category
     ? NEARBY.filter((n) => n.category === category)
@@ -516,7 +558,7 @@ export default function ResidentHub() {
     );
   }
 
-  if (!resident || resident.status !== "active" || !hasCompleteStayDates) {
+  if (!resident || resident.status !== "active") {
     const hasHistory = Boolean(resident && hasStayDates);
     return (
       <div className="flex min-h-screen flex-col bg-cream">
@@ -684,7 +726,9 @@ export default function ResidentHub() {
                   <div>
                     <h2 className="text-[20px] font-semibold text-ink">{resident.property_name}</h2>
                     <p className="mt-2 text-[15px] text-[#525252]">{resident.property_address || PROPERTY_ADDRESS}</p>
-                    <p className="mt-1 text-[15px] text-[#525252]">{PARKING.summary}</p>
+                    <p className="mt-1 text-[15px] text-[#525252]">
+                      {resident.parking_summary || "Parking details will appear when assigned."}
+                    </p>
                   </div>
                   <span className="flex-none rounded-full border border-ink/25 px-3 py-1 text-[13px] font-medium text-ink">
                     Active
@@ -793,42 +837,44 @@ export default function ResidentHub() {
               {/* 1. Your stay progress */}
               <aside className="rounded-2xl" style={{ ...cardPad, backgroundColor: "#F5F5F5" }}>
                 <p className="text-[13px] text-[#696969]">Your stay</p>
-                <h2 className="mt-1 text-[20px] font-semibold text-ink">
-                  You have settled in for {pluralDays(progress.daysSettled)}
-                </h2>
-                <p className="mt-1 text-[15px] text-[#696969]">
-                  {progress.daysRemaining} more before you head home.
-                </p>
-                {/* Timeline: circle → dashed line → location pin (current) → dashed line → house */}
-                <div className="mt-6 flex items-center" aria-hidden="true">
-                  {/* Start: hollow circle */}
-                  <span
-                    className="flex-none rounded-full"
-                    style={{ width: 10, height: 10, border: "1.5px solid #171717", backgroundColor: "#F5F5F5", flexShrink: 0 }}
-                  />
-                  {/* Completed segment  */}
-                  <span style={{ flex: Math.max(progress.daysSettled, 0.01), height: 0, borderTop: "1.5px dashed #171717", alignSelf: "center" }} />
-                  {/* Current position: location pin */}
-                  <span className="flex-none" style={{ flexShrink: 0, lineHeight: 0 }}>
-                    <svg width="11" height="16" viewBox="0 0 11 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M5.5 0.25C2.6 0.25 0.25 2.6 0.25 5.5C0.25 9.25 5 13.7 5.25 13.95L5.5 14.25L5.75 13.95C6 13.7 10.75 9.25 10.75 5.5C10.75 2.6 8.4 0.25 5.5 0.25Z" fill="#171717"/>
-                      <circle cx="5.5" cy="5.5" r="2.1" fill="#F5F5F5"/>
-                    </svg>
-                  </span>
-                  {/* Remaining segment  */}
-                  <span style={{ flex: Math.max(progress.daysRemaining, 0.01), height: 0, borderTop: "1.5px dashed #D4D4D4", alignSelf: "center" }} />
-                  {/* End: house icon */}
-                  <span className="flex-none" style={{ flexShrink: 0, lineHeight: 0 }}>
-                    <svg width="17" height="15" viewBox="0 0 17 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M1 7L8.5 1L16 7" stroke="#171717" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
-                      <path d="M2.9 6.8V13.5H14.1V6.8" fill="#FAFAFA" stroke="#171717" strokeWidth="1.4" strokeLinejoin="round"/>
-                      <path d="M6.4 13.5V9.8H10.6V13.5" stroke="#171717" strokeWidth="1.4" strokeLinejoin="round"/>
-                    </svg>
-                  </span>
-                </div>
+                {hasCompleteStayDates ? (
+                  <>
+                    <h2 className="mt-1 text-[20px] font-semibold text-ink">
+                      You have settled in for {pluralDays(progress.daysSettled)}
+                    </h2>
+                    <p className="mt-1 text-[15px] text-[#696969]">
+                      {progress.daysRemaining} more before you head home.
+                    </p>
+                    <div className="mt-6 flex items-center" aria-hidden="true">
+                      <span
+                        className="flex-none rounded-full"
+                        style={{ width: 10, height: 10, border: "1.5px solid #171717", backgroundColor: "#F5F5F5", flexShrink: 0 }}
+                      />
+                      <span style={{ flex: Math.max(progress.daysSettled, 0.01), height: 0, borderTop: "1.5px dashed #171717", alignSelf: "center" }} />
+                      <span className="flex-none" style={{ flexShrink: 0, lineHeight: 0 }}>
+                        <svg width="11" height="16" viewBox="0 0 11 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M5.5 0.25C2.6 0.25 0.25 2.6 0.25 5.5C0.25 9.25 5 13.7 5.25 13.95L5.5 14.25L5.75 13.95C6 13.7 10.75 9.25 10.75 5.5C10.75 2.6 8.4 0.25 5.5 0.25Z" fill="#171717"/>
+                          <circle cx="5.5" cy="5.5" r="2.1" fill="#F5F5F5"/>
+                        </svg>
+                      </span>
+                      <span style={{ flex: Math.max(progress.daysRemaining, 0.01), height: 0, borderTop: "1.5px dashed #D4D4D4", alignSelf: "center" }} />
+                      <span className="flex-none" style={{ flexShrink: 0, lineHeight: 0 }}>
+                        <svg width="17" height="15" viewBox="0 0 17 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M1 7L8.5 1L16 7" stroke="#171717" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+                          <path d="M2.9 6.8V13.5H14.1V6.8" fill="#FAFAFA" stroke="#171717" strokeWidth="1.4" strokeLinejoin="round"/>
+                          <path d="M6.4 13.5V9.8H10.6V13.5" stroke="#171717" strokeWidth="1.4" strokeLinejoin="round"/>
+                        </svg>
+                      </span>
+                    </div>
+                  </>
+                ) : (
+                  <p className="mt-2 text-[15px] text-[#696969]">
+                    Your stay dates are being finalized.
+                  </p>
+                )}
                 <div className="mt-3 flex items-center justify-between text-[13px] text-[#696969]">
-                  <span>{formatIsoDate(resident.move_in!)}</span>
-                  <span>{formatIsoDate(resident.stay_end!)}</span>
+                  <span>{resident.move_in ? formatIsoDate(resident.move_in) : "Not set"}</span>
+                  <span>{resident.stay_end ? formatIsoDate(resident.stay_end) : "Not set"}</span>
                 </div>
               </aside>
 
@@ -838,9 +884,8 @@ export default function ResidentHub() {
               <aside className={cardBase} style={cardPad}>
                 <h2 className="text-[20px] font-semibold text-ink">Your access details</h2>
                 <dl className="mt-4 space-y-3 text-[15px]">
-                  {ACCESS.map((r) => {
-                    const value =
-                      r.label === "Stay ends" ? formatIsoDate(resident.stay_end!) : r.value;
+                  {accessDetails.map((r) => {
+                    const value = r.value;
                     if (!r.secret) {
                       return (
                         <div key={r.label} className="flex justify-between gap-4">
@@ -901,7 +946,7 @@ export default function ResidentHub() {
                   <h2 className="text-[20px] font-semibold text-ink">Upcoming reminders</h2>
                 </div>
                 <ul className="mt-4 space-y-4">
-                  {REMINDERS.map((r) => (
+                  {reminders.map((r) => (
                     <li key={r} className="flex items-start gap-3 text-[15px] text-[#525252]">
                       <span className="mt-0.5 text-terracotta"><LineIcon name="bell" /></span>
                       <span>{r}</span>
@@ -978,7 +1023,7 @@ export default function ResidentHub() {
               <PendingInquiriesPanel
                 inquiries={pendingInquiries}
                 loading={pendingInquiriesLoading}
-                error={pendingInquiriesError}
+                error={pendingInquiriesError} //make sure this is the same as pending confirmation. Probably dont need to display it here but it should be the same
               />
             </div>
           </div>

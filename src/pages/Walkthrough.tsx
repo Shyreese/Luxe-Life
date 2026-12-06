@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import TopNav from "../components/TopNav";
 import Footer from "../components/Footer";
-import { MOVE_IN_LABEL, PRICING, STAY_END_LABEL, MANAGER, PARKING, PROPERTY_ADDRESS } from "../data/mockData";
+import { PRICING, MANAGER, PROPERTY_ADDRESS } from "../config/siteConfig";
 import entryPhoto from "../imports/_M0A6079-2.webp";
 import diningPhoto from "../assets/dining-room.webp";
 import balconyPhoto from "../assets/balcony.webp";
@@ -88,8 +88,8 @@ const STEPS: Step[] = [
     title: "Your lease",
     body: "Here is a recap of what you already signed. There is nothing to do here, we are just confirming the details.",
     items: [
-      `Your move in date is ${MOVE_IN_LABEL}.`,
-      `Your stay ends ${STAY_END_LABEL}.`,
+      "Your confirmed move-in date is shown in the Resident Hub.",
+      "Your confirmed stay end date is shown in the Resident Hub.",
       `Your monthly rate is ${PRICING.monthlyRate}.`,
       "Your lease is signed and your payment is received.",
     ],
@@ -105,7 +105,7 @@ const STEPS: Step[] = [
     items: [
       "Bring a photo ID for your building registration.",
       "Renters insurance is required.",
-      PARKING.walkthrough,
+      "Parking details and your assigned space are shown in the Resident Hub.",
       `Message ${MANAGER.firstName} if your arrival time changes.`,
     ],
     nextLabel: "Next: getting in",

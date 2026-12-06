@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import TopNav from "../components/TopNav";
-import { MANAGER_MAILTO, PRICING, PRICING_NOTES, MANAGER, PROPERTY_ADDRESS, PROPERTY_MANAGER_PHOTO } from "../data/mockData";
+import { MANAGER_MAILTO, PRICING, PRICING_NOTES, MANAGER, PROPERTY_ADDRESS, PROPERTY_MANAGER_PHOTO } from "../config/siteConfig";
 import { CheckBullet, CloseIcon, PlusIcon } from "../components/icons";
 import Footer from "../components/Footer";
 import PropertyGallery from "../components/PropertyGallery";
@@ -264,7 +264,7 @@ export default function Product() {
       <title>The Sacramento Condo, furnished rental | LuxeLife Properties</title>
       <meta
         name="description"
-        content="A furnished 2 bedroom monthly rental in North Natomas, Sacramento, minutes from UC Davis Medical Center and Sutter. Extended stays of 30 days or more with utilities, wifi, and parking included. Send an inquiry and a real person replies."
+        content="A furnished 2 bedroom monthly rental in North Natomas, Sacramento, minutes from UC Davis Medical Center and Sutter. Extended stays of 1 year or more with utilities, wifi, and parking included. Send an inquiry and a real person replies."
       />
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content="LuxeLife Properties" />

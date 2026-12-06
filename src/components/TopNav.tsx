@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent }
 import type { Session } from "@supabase/supabase-js";
 import logo from "../assets/logo.svg";
 import { CloseIcon } from "./icons";
-import { MANAGER, MANAGER_MAILTO, PHONE, PROPERTY_NAME, RESIDENT } from "../data/mockData";
+import { MANAGER, MANAGER_MAILTO, PHONE, PROPERTY_NAME } from "../config/siteConfig";
 import { useNavigate } from "react-router";
 import { supabase } from "../utils/supabase";
 
@@ -77,8 +77,8 @@ function AccountMenu({
   onSignOut: () => Promise<boolean>;
   signOutError: string;
 }) {
-  const displayName = accountName?.trim() || RESIDENT.fullName;
-  const firstName = displayName.split(/\s+/)[0] || RESIDENT.firstName;
+  const displayName = accountName?.trim() || "LuxeLife account";
+  const firstName = displayName.split(/\s+/)[0] || "Guest";
   const initials =
     displayName
       .split(/\s+/)
@@ -86,7 +86,7 @@ function AccountMenu({
       .slice(0, 2)
       .map((part) => part[0])
       .join("")
-      .toUpperCase() || RESIDENT.initials;
+      .toUpperCase() || "LL";
   const displayProperty = accountProperty === undefined ? PROPERTY_NAME : accountProperty;
   const [menuOpen, setMenuOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -584,7 +584,7 @@ export default function TopNav({
             {accountSignedIn && (
               <div className="mt-2 border-t border-black/10 pt-3">
                 <AccountHeader
-                  accountName={displayAccountName?.trim() || RESIDENT.fullName}
+                  accountName={displayAccountName?.trim() || "LuxeLife account"}
                   accountProperty={accountProperty === undefined ? PROPERTY_NAME : accountProperty}
                 />
                 <AccountItems
