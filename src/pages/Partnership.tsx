@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import TopNav from "../components/TopNav";
 import Footer from "../components/Footer";
 import { MANAGER_MAILTO, MANAGER, PROPERTY_ADDRESS, PROPERTY_NAME } from "../config/siteConfig";
+import PartnershipInquiryForm from "../components/PartnershipInquiryForm";
 
 import hero01 from "../assets/hero-01.webp";
 import hero02 from "../assets/hero-02.webp";
@@ -14,15 +15,6 @@ import whoHospital from "../assets/who-hospital.png";
 import whoInsurance from "../assets/who-insurance.png";
 import whoRelocation from "../assets/who-relocation.png";
 import AccentBar from "../components/AccentBar";
-
-function IconCheck() {
-  return (
-    <svg viewBox="0 0 48 48" className="mx-auto h-12 w-12" fill="none" aria-hidden="true">
-      <circle cx="24" cy="24" r="22" stroke="#94B3AA" strokeWidth="2.5" />
-      <path d="M15 24l6 6 12-12" stroke="#94B3AA" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 function Check({ className = "" }: { className?: string }) {
   return (
@@ -233,21 +225,9 @@ const FAQ_JSON_LD = JSON.stringify({
 export default function Partnership() {
   const [active, setActive] = useState("top");
   const [openFaq, setOpenFaq] = useState<boolean[]>(FAQS.map((_, i) => i === 0));
-  const [submitted, setSubmitted] = useState(false);
   const pillRowRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
   const [footerVisible, setFooterVisible] = useState(false);
-
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [form, setForm] = useState({
-    company: "",
-    contact: "",
-    email: "",
-    phone: "",
-    partnerType: "",
-    placements: "",
-    details: "",
-  });
 
   // scrollspy: active pill via direct scroll position check
   useEffect(() => {
@@ -325,29 +305,6 @@ export default function Partnership() {
     }
   }, [active]);
 
-  function validate(f: typeof form) {
-    const next: Record<string, string> = {};
-    if (!f.company.trim()) next.company = "Enter your company name.";
-    if (!f.contact.trim()) next.contact = "Enter a contact name.";
-    if (!f.email.trim()) next.email = "Enter your work email.";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) next.email = "Enter a valid email address.";
-    if (!f.partnerType) next.partnerType = "Choose a partnership type.";
-    return next;
-  }
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    const next = validate(form);
-    setErrors(next);
-    const firstInvalid = (["company", "contact", "email", "partnerType"] as const).find((k) => next[k]);
-    if (firstInvalid) {
-      const ids = { company: "pf-company", contact: "pf-contact", email: "pf-email", partnerType: "pf-type" };
-      document.getElementById(ids[firstInvalid])?.focus();
-      return;
-    }
-    setSubmitted(true);
-  }
-
   function handlePartnerCta(e: React.MouseEvent<HTMLAnchorElement>) {
     e.preventDefault();
     const partnerForm = document.getElementById("partner-form");
@@ -359,33 +316,6 @@ export default function Partnership() {
       block: "start",
     });
   }
-
-  function field(id: keyof typeof form) {
-    return {
-      value: form[id],
-      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-        setForm({ ...form, [id]: e.target.value });
-        if (errors[id]) setErrors(({ [id]: _removed, ...rest }) => rest);
-      },
-    };
-  }
-
-  function errorProps(id: string, inputId: string) {
-    return errors[id]
-      ? { "aria-invalid": true as const, "aria-describedby": `${inputId}-error` }
-      : {};
-  }
-
-  function fieldError(id: string, inputId: string) {
-    return errors[id] ? (
-      <p id={`${inputId}-error`} role="alert" className="mt-1.5 text-[13px] text-red-600">
-        {errors[id]}
-      </p>
-    ) : null;
-  }
-
-  const inputCls =
-    "w-full rounded-xl border border-tan bg-white px-4 py-3 text-[15px] text-ink placeholder:text-muted focus:border-navy focus:ring-1 focus:ring-navy aria-invalid:border-red-400";
 
   return (
     <div id="top">
@@ -603,173 +533,7 @@ export default function Partnership() {
             </div>
 
             <div className="rounded-2xl bg-white p-6 shadow-sm md:col-span-3 md:row-span-2 md:p-8">
-              {submitted ? (
-                <div className="px-2 py-10 text-center">
-                  <IconCheck />
-                  <h3 className="mt-4 text-xl font-semibold text-ink">
-                    We have received your inquiry
-                  </h3>
-                  <p className="mt-2 text-[15px] text-body">
-                    Someone from our team will follow up within one business
-                    day. Your partner guide is on its way to{" "}
-                    <span className="font-medium text-ink">{form.email}</span>.
-                  </p>
-                </div>
-              ) : (
-                <form
-                  onSubmit={handleSubmit}
-                  className="grid gap-4 md:grid-cols-2"
-                  noValidate
-                >
-                  <div>
-                    <label
-                      htmlFor="pf-company"
-                      className="mb-1.5 block text-[13px] font-medium text-ink"
-                    >
-                      Company name
-                    </label>
-                    <input
-                      id="pf-company"
-                      type="text"
-                      required
-                      placeholder="Your organization"
-                      className={inputCls}
-                      {...errorProps("company", "pf-company")}
-                      {...field("company")}
-                    />
-                    {fieldError("company", "pf-company")}
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="pf-contact"
-                      className="mb-1.5 block text-[13px] font-medium text-ink"
-                    >
-                      Contact person
-                    </label>
-                    <input
-                      id="pf-contact"
-                      type="text"
-                      required
-                      placeholder="Full name"
-                      className={inputCls}
-                      {...errorProps("contact", "pf-contact")}
-                      {...field("contact")}
-                    />
-                    {fieldError("contact", "pf-contact")}
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="pf-email"
-                      className="mb-1.5 block text-[13px] font-medium text-ink"
-                    >
-                      Work email
-                    </label>
-                    <input
-                      id="pf-email"
-                      type="email"
-                      required
-                      placeholder="you@company.com"
-                      className={inputCls}
-                      {...errorProps("email", "pf-email")}
-                      {...field("email")}
-                    />
-                    {fieldError("email", "pf-email")}
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="pf-phone"
-                      className="mb-1.5 block text-[13px] font-medium text-ink"
-                    >
-                      Phone number{" "}
-                      <span className="font-normal text-muted">(optional)</span>
-                    </label>
-                    <input
-                      id="pf-phone"
-                      type="tel"
-                      placeholder="(916) 555 0000"
-                      className={inputCls}
-                      {...field("phone")}
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="pf-type"
-                      className="mb-1.5 block text-[13px] font-medium text-ink"
-                    >
-                      Partnership type
-                    </label>
-                    <select
-                      id="pf-type"
-                      required
-                      className={inputCls}
-                      {...errorProps("partnerType", "pf-type")}
-                      {...field("partnerType")}
-                    >
-                      <option value="">Select a type</option>
-                      <option>HR and people teams</option>
-                      <option>Hospital coordinator</option>
-                      <option>Insurance carrier</option>
-                      <option>Relocation group</option>
-                      <option>Other</option>
-                    </select>
-                    {fieldError("partnerType", "pf-type")}
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="pf-placements"
-                      className="mb-1.5 block text-[13px] font-medium text-ink"
-                    >
-                      Placements per year{" "}
-                      <span className="font-normal text-muted">(optional)</span>
-                    </label>
-                    <input
-                      id="pf-placements"
-                      type="number"
-                      min="1"
-                      placeholder="Example: 20"
-                      className={inputCls}
-                      {...field("placements")}
-                    />
-                  </div>
-
-                  <div className="md:col-span-2">
-                    <label
-                      htmlFor="pf-details"
-                      className="mb-1.5 block text-[13px] font-medium text-ink"
-                    >
-                      Tell us what you are looking for{" "}
-                      <span className="font-normal text-muted">(optional)</span>
-                    </label>
-                    <textarea
-                      id="pf-details"
-                      rows={3}
-                      placeholder="Typical stay length, areas needed, timing, and anything else we should know."
-                      className={`${inputCls} resize-none`}
-                      value={form.details}
-                      onChange={(e) =>
-                        setForm({ ...form, details: e.target.value })
-                      }
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="flex min-h-[44px] w-full items-center justify-center rounded-full bg-sage px-8 py-3 text-[15px] font-semibold text-ink transition-opacity hover:opacity-90 md:col-span-2"
-                  >
-                    Send partnership inquiry
-                  </button>
-
-                  <p className="text-[12px] leading-relaxed text-muted md:col-span-2">
-                    No obligation. We will respond personally, usually within a
-                    day.
-                  </p>
-                </form>
-              )}
+              <PartnershipInquiryForm />
             </div>
 
             <aside className="rounded-2xl bg-white p-5 shadow-sm md:col-span-2">

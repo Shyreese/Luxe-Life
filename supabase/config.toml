@@ -3,3 +3,9 @@ verify_jwt = false
 
 [functions.send-inquiry-notification]
 verify_jwt = false
+
+[functions.submit-partnership-inquiry]
+verify_jwt = false
+
+[functions.submit-early-access]
+verify_jwt = false

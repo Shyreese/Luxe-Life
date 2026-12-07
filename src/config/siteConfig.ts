@@ -27,7 +27,7 @@ export const PRICING = {
   from: "From $4,000 per month",
   perNight: "About $133 per night",
   seasonNote: "Rates vary by season",
-  minimum: "30 days minimum",
+  minimum: "1 year minimum",
   monthlyRate: "$4,000",
 };
 

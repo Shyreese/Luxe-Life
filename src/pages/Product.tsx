@@ -9,8 +9,8 @@ import roofStrip from "../assets/p-roofstrip.webp";
 import stepsStrip from "../assets/p-steps.png";
 import entry6079 from "../imports/_M0A6079.webp";
 import entryBanner from "../assets/sacramento-entry-banner.webp";
-import earlyAccessBg from "../assets/early-access-bg.webp";
 import AccentBar from "../components/AccentBar";
+import EarlyAccessBand from "../components/EarlyAccessBand";
 
 /* ---------- small shared icons ---------- */
 
@@ -180,7 +180,6 @@ const FAQ = [
 export default function Product() {
   const [active, setActive] = useState("top");
   const [openFaq, setOpenFaq] = useState<boolean[]>(FAQ.map((_, idx) => idx === 0));
-  const [earlySent, setEarlySent] = useState(false);
   const [moveInDate, setMoveInDate] = useState("");
   const [moveOutDate, setMoveOutDate] = useState("");
   const inquiryParams = new URLSearchParams();
@@ -647,77 +646,7 @@ export default function Product() {
       </section>
 
       {/* Early access band */}
-      <section id="early-access" className="relative overflow-hidden bg-terracotta">
-        {/* Background photo */}
-        <img width={2000} height={1500}
-          src={earlyAccessBg}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover object-center"
-        />
-        {/* Terracotta color overlay at 78% opacity */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-terracotta/78"
-        />
-        {/* Subtle vignette darkening the edges to focus on text */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,rgba(0,0,0,0.35)_100%)]"
-        />
-
-        <div className="relative z-10 mx-auto max-w-[1280px] px-5 py-16 text-center md:px-10 md:py-20">
-          <div className="mx-auto flex flex-col items-center">
-            <AccentBar tone="light" />
-            <p className="text-[15px] font-medium text-white">Early access</p>
-            <h2 className="mt-2 max-w-3xl font-display text-[34px] font-semibold leading-tight text-white md:text-[48px]">
-              Get first access to new furnished homes
-            </h2>
-            <p className="mt-4 max-w-2xl text-[17px] text-white">
-              Join the list to hear the moment a new home opens, before it goes public.
-            </p>
-
-            {earlySent ? (
-              <p className="mt-8 text-[16px] font-medium text-white">
-                You are on the list. We will reach out the moment a new home opens.
-              </p>
-            ) : (
-              <>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    setEarlySent(true);
-                  }}
-                  className="mt-8 flex w-full max-w-2xl flex-col gap-3 md:flex-row md:justify-center"
-                >
-                  <input
-                    ref={earlyEmailInputRef}
-                    type="email"
-                    required
-                    placeholder="Email"
-                    aria-label="Email"
-                    className="h-12 w-full rounded-lg border border-white/30 bg-white px-4 text-[16px] text-ink placeholder:text-ink/60 md:w-[220px]"
-                  />
-                  <input
-                    type="tel"
-                    placeholder="Phone (optional)"
-                    aria-label="Phone (optional)"
-                    className="h-12 w-full rounded-lg border border-white/30 bg-white px-4 text-[16px] text-ink placeholder:text-ink/60 md:w-[220px]"
-                  />
-                  <button
-                    type="submit"
-                    className="flex h-12 min-h-[44px] w-full items-center justify-center rounded-lg bg-sage px-6 py-3 text-[14px] font-semibold leading-5 text-ink transition-opacity hover:opacity-90 md:w-auto"
-                  >
-                    Get early access
-                  </button>
-                </form>
-                <p className="mt-4 text-[13px] font-medium text-white">No spam. Just new homes, when they open.</p>
-              </>
-            )}
-          </div>
-        </div>
-      </section>
+      <EarlyAccessBand source="product" emailInputRef={earlyEmailInputRef} />
 
       </main>
 

@@ -20,13 +20,14 @@ import heroLoft from "../imports/image-22.webp";
 import bookingStrip from "../imports/image-23.webp";
 import prop2 from "../assets/prop2.webp";
 import towerBridge from "../imports/image-20.webp";
-import earlyAccessBg from "../assets/early-access-bg.webp";
 import inc1 from "../assets/inc1.png";
 import inc2 from "../assets/inc2.png";
 import inc3 from "../assets/inc3.png";
 import cmp1 from "../assets/cmp1.png";
 import cmp3 from "../assets/cmp3.png";
 import AccentBar from "../components/AccentBar";
+import PartnershipInquiryForm from "../components/PartnershipInquiryForm";
+import EarlyAccessBand from "../components/EarlyAccessBand";
 
 /* ---------- small shared icons ---------- */
 
@@ -518,8 +519,6 @@ function PropertyCard({ home }: { home: (typeof HOMES)[number] }) {
 export default function Home() {
   const [active, setActive] = useState("top");
   const [openFaq, setOpenFaq] = useState<boolean[]>(FAQ.map((_, idx) => idx === 0));
-  const [partnerSent, setPartnerSent] = useState(false);
-  const [earlySent, setEarlySent] = useState(false);
   const pillRowRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
   const [footerVisible, setFooterVisible] = useState(false);
@@ -924,83 +923,7 @@ export default function Home() {
 
               {/* form */}
               <div className="mt-8 rounded-2xl bg-card p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] md:p-8">
-                {partnerSent ? (
-                  <div className="py-8 text-center">
-                    <h3 className="font-display text-[20px] font-medium text-ink">Thank you</h3>
-                    <p className="mt-2 text-[15px] text-ink/70">
-                      Your partner guide is on the way. A real person will follow up personally.
-                    </p>
-                  </div>
-                ) : (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      setPartnerSent(true);
-                    }}
-                  >
-                    <label htmlFor="pp-type" className="block text-[15px] text-ink">Partnership type</label>
-                    <select
-                      id="pp-type"
-                      required
-                      defaultValue=""
-                      className="mt-2 h-12 w-full rounded-lg border border-ink/15 bg-white px-3 text-[16px] text-ink"
-                    >
-                      <option value="" disabled>
-                        Select an option
-                      </option>
-                      <option>HR team</option>
-                      <option>Hospital coordinator</option>
-                      <option>Insurance carrier</option>
-                      <option>Relocation group</option>
-                    </select>
-
-                    <label htmlFor="pp-name" className="mt-5 block text-[15px] text-ink">Contact name</label>
-                    <input
-                      id="pp-name"
-                      type="text"
-                      required
-                      className="mt-2 h-12 w-full rounded-lg border border-ink/15 bg-white px-3 text-[16px] text-ink"
-                    />
-
-                    <label htmlFor="pp-email" className="mt-5 block text-[15px] text-ink">Work email</label>
-                    <input
-                      id="pp-email"
-                      type="email"
-                      required
-                      className="mt-2 h-12 w-full rounded-lg border border-ink/15 bg-white px-3 text-[16px] text-ink"
-                    />
-
-                    <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <div>
-                        <label htmlFor="pp-phone" className="block text-[15px] text-ink">Phone number</label>
-                        <input
-                          id="pp-phone"
-                          type="tel"
-                          className="mt-2 h-12 w-full rounded-lg border border-ink/15 bg-white px-3 text-[16px] text-ink"
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="pp-company" className="block text-[15px] text-ink">Company name</label>
-                        <input
-                          id="pp-company"
-                          type="text"
-                          className="mt-2 h-12 w-full rounded-lg border border-ink/15 bg-white px-3 text-[16px] text-ink"
-                        />
-                      </div>
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="mt-6 flex min-h-[44px] w-full items-center justify-center rounded-lg bg-sage px-6 py-3 text-[14px] font-semibold leading-5 text-ink transition-opacity hover:opacity-90"
-                    >
-                      Get our partner guide
-                    </button>
-                    <p className="mt-4 text-[13px] leading-relaxed text-ink/65">
-                      We will send your Sacramento and Oakland partner guide with neighborhood details, hospital
-                      proximity, and current rates. No obligation.
-                    </p>
-                  </form>
-                )}
+                <PartnershipInquiryForm />
               </div>
             </div>
           </div>
@@ -1008,76 +931,7 @@ export default function Home() {
       </section>
 
       {/* 12. Early access band */}
-      <section id="early-access" className="relative overflow-hidden bg-terracotta">
-        {/* Background photo */}
-        <img width={2000} height={1500}
-          src={earlyAccessBg}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover object-center"
-        />
-        {/* Terracotta color overlay at 78% opacity */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-terracotta/78"
-        />
-        {/* Subtle vignette darkening the edges to focus on text */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,rgba(0,0,0,0.35)_100%)]"
-        />
-
-        <div className="relative z-10 mx-auto max-w-[1280px] px-5 py-16 text-center md:px-10 md:py-20">
-          <div className="mx-auto flex flex-col items-center">
-            <AccentBar tone="light" />
-            <p className="text-[15px] font-medium text-white">Early access</p>
-            <h2 className="mt-2 max-w-3xl font-display text-[34px] font-semibold leading-tight text-white md:text-[48px]">
-              Get first access to new furnished homes
-            </h2>
-            <p className="mt-4 max-w-2xl text-[17px] text-white">
-              Join the list to hear the moment a new home opens, before it goes public.
-            </p>
-
-            {earlySent ? (
-              <p className="mt-8 text-[16px] font-medium text-white">
-                You are on the list. We will reach out the moment a new home opens.
-              </p>
-            ) : (
-              <>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    setEarlySent(true);
-                  }}
-                  className="mt-8 flex w-full max-w-2xl flex-col gap-3 md:flex-row md:justify-center"
-                >
-                  <input
-                    type="email"
-                    required
-                    placeholder="Email"
-                    aria-label="Email"
-                    className="h-12 w-full rounded-lg border border-white/30 bg-white px-4 text-[16px] text-ink placeholder:text-ink/60 md:w-[220px]"
-                  />
-                  <input
-                    type="tel"
-                    placeholder="Phone (optional)"
-                    aria-label="Phone (optional)"
-                    className="h-12 w-full rounded-lg border border-white/30 bg-white px-4 text-[16px] text-ink placeholder:text-ink/60 md:w-[220px]"
-                  />
-                  <button
-                    type="submit"
-                    className="flex h-12 min-h-[44px] w-full items-center justify-center rounded-lg bg-sage px-6 py-3 text-[14px] font-semibold leading-5 text-ink transition-opacity hover:opacity-90 md:w-auto"
-                  >
-                    Get early access
-                  </button>
-                </form>
-                <p className="mt-4 text-[13px] font-medium text-white">No spam. Just new homes, when they open.</p>
-              </>
-            )}
-          </div>
-        </div>
-      </section>
+      <EarlyAccessBand source="home" />
 
       </main>
 
