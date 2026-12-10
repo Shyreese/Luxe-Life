@@ -324,6 +324,7 @@ export default function Partnership() {
         name="description"
         content="LuxeLife Properties partners with HR teams, hospital coordinators, insurance carriers, and relocation groups to place people in furnished 30 day and longer homes across Sacramento and Oakland. Direct rates, no platform fees, one point of contact."
       />
+      <meta name="robots" content="index, follow" />
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content="LuxeLife Properties" />
       <meta property="og:title" content="Partner with us | LuxeLife Properties" />

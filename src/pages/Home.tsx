@@ -597,6 +597,7 @@ export default function Home() {
         name="description"
         content="LuxeLife Properties offers furnished monthly rentals and corporate housing for extended stays of 30 days or more in Sacramento and Oakland. Send an inquiry and a real person replies, usually within a day."
       />
+      <meta name="robots" content="index, follow" />
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content="LuxeLife Properties" />
       <meta property="og:title" content="Furnished monthly rentals | LuxeLife Properties" />

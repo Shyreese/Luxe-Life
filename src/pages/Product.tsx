@@ -265,6 +265,7 @@ export default function Product() {
         name="description"
         content="A furnished 2 bedroom monthly rental in North Natomas, Sacramento, minutes from UC Davis Medical Center and Sutter. Extended stays of 1 year or more with utilities, wifi, and parking included. Send an inquiry and a real person replies."
       />
+      <meta name="robots" content="index, follow" />
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content="LuxeLife Properties" />
       <meta property="og:title" content="The Sacramento Condo, furnished rental | LuxeLife Properties" />

@@ -428,6 +428,12 @@ export default function Admin() {
 
   return (
     <main className="min-h-screen bg-cream px-5 py-10 text-ink md:px-10">
+      <title>Resident administration | LuxeLife Properties</title>
+      <meta
+        name="description"
+        content="Administrator tools for managing LuxeLife resident stays."
+      />
+      <meta name="robots" content="noindex, nofollow" />
       <div className="mx-auto max-w-6xl">
         <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
           <div>

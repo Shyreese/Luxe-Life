@@ -108,6 +108,12 @@ export default function AdminSignIn() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-cream px-5 py-12">
+      <title>Administrator sign in | LuxeLife Properties</title>
+      <meta
+        name="description"
+        content="Sign in to the LuxeLife resident administration tools."
+      />
+      <meta name="robots" content="noindex, nofollow" />
       <section className="w-full max-w-md rounded-2xl bg-white p-6 shadow-sm md:p-9">
         <p className="text-sm font-semibold text-terracotta">LuxeLife Properties</p>
         <h1 className="mt-2 text-3xl font-bold text-ink">Administrator sign in</h1>
