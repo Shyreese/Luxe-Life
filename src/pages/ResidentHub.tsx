@@ -184,8 +184,7 @@ function ResidentDocumentsPanel({
   loading: boolean;
   error: string;
 }) {
-  const eligibleStays = stays.filter((stay) => stay.status === "active" || stay.status === "ended");
-  if (eligibleStays.length === 0) return null;
+  if (stays.length === 0) return null;
 
   return (
     <aside id="documents" className={cardBase} style={cardPad}>
@@ -197,7 +196,7 @@ function ResidentDocumentsPanel({
         <p role="alert" className="mt-4 text-[15px] text-red-800">{error}</p>
       ) : (
         <div className="mt-4 space-y-5">
-          {eligibleStays.map((stay) => {
+          {stays.map((stay) => {
             const stayRange = [
               stay.move_in ? formatIsoDate(stay.move_in) : null,
               stay.stay_end ? formatIsoDate(stay.stay_end) : null,
@@ -393,10 +392,7 @@ export default function ResidentHub() {
   }, []);
 
   useEffect(() => {
-    const eligibleStays = residentStays.filter(
-      (stay) => stay.status === "active" || stay.status === "ended",
-    );
-    if (eligibleStays.length === 0) {
+    if (residentStays.length === 0) {
       setResidentDocuments({});
       setDocumentsError("");
       setDocumentsLoading(false);
@@ -411,7 +407,7 @@ export default function ResidentHub() {
     void (async () => {
       const storage = supabase.storage.from(DOCUMENT_BUCKET);
       const documentsByStay = await Promise.all(
-        eligibleStays.map(async (stay) => {
+        residentStays.map(async (stay) => {
           const { data, error } = await storage.list(stay.id, { limit: 10 });
           if (error) throw error;
           const fileNames = new Set((data ?? []).map((file) => file.name));

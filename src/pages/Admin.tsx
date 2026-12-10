@@ -172,7 +172,7 @@ export default function Admin() {
       property_name: "The Sacramento Condo",
       move_in: inquiry.move_in || "",
       stay_end: "",
-      status: "approved",
+      status: "pending",
     });
     setSourceInquiryId(inquiry.id);
     setNotice("");
@@ -333,7 +333,7 @@ export default function Admin() {
       property_name: form.property_name.trim(),
       move_in: form.move_in || null,
       stay_end: form.stay_end || null,
-      status: sourceInquiryId && !form.id ? "approved" : form.status,
+      status: form.status,
       property_address: form.property_address?.trim() || null,
       parking_summary: form.parking_summary?.trim() || null,
       parking_walkthrough: form.parking_walkthrough?.trim() || null,
@@ -345,7 +345,7 @@ export default function Admin() {
 
     const isNewInquiry = Boolean(sourceInquiryId && !form.id);
     let residentId = form.id;
-    let saveError: Error | null;
+    let saveError: { message: string; code?: string } | null;
     if (sourceInquiryId && !form.id) {
       const saveResult = await supabase.rpc("approve_inquiry_as_resident", {
         p_inquiry_id: sourceInquiryId,
@@ -385,7 +385,9 @@ export default function Admin() {
 
     if (saveError || !residentId) {
       setError(
-        `Could not save this resident: ${saveError?.message ?? "No resident ID was returned"}.`,
+        saveError?.code === "23P01"
+          ? "This property already has a stay covering one or more of those dates. Change the dates or property and try again."
+          : `Could not save this resident: ${saveError?.message ?? "No resident ID was returned"}.`,
       );
       setSaving(false);
       return;
@@ -406,7 +408,7 @@ export default function Admin() {
 
     setNotice(
       isNewInquiry
-        ? "Inquiry approved. The resident stay will become active on the move-in date."
+        ? "Inquiry approved. The resident stay and its portal access were saved."
         : form.id
           ? "Resident details updated."
           : "Resident added.",
@@ -460,7 +462,7 @@ export default function Admin() {
             <div>
               <h2 className="text-xl font-semibold">Incoming inquiries</h2>
               <p className="mt-1 text-sm text-body">
-                Review an inquiry and approve it to add a resident stay. Approved stays become active on the move-in date.
+                Review an inquiry, choose portal access, and approve it to add a resident stay.
               </p>
             </div>
             <button
@@ -585,7 +587,7 @@ export default function Admin() {
                 <p className="mt-2 text-body">Organization: {selectedInquiry.guest_org}</p>
               )}
               <p className="mt-2 text-body">
-                Approving will add this resident stay as pending. It becomes active on the move-in date.
+                The stay defaults to pending portal access. Choose a different status above if needed.
               </p>
             </div>
           )}
@@ -711,22 +713,20 @@ export default function Admin() {
                 autoComplete="off"
               />
             </label>
-            {!(sourceInquiryId && !form.id) && (
-              <label className="text-sm font-medium md:col-span-2">
-                Portal access
-                <select
-                  className={inputClass}
-                  value={form.status}
-                  onChange={(event) => updateField("status", event.target.value as ResidentStatus)}
-                >
-                  <option value="approved">Approved</option>
-                  <option value="pending">Pending</option>
-                  <option value="active">Active resident</option>
-                  <option value="ended">Stay ended</option>
-                  <option value="canceled">Canceled</option>
-                </select>
-              </label>
-            )}
+            <label className="text-sm font-medium md:col-span-2">
+              Portal access
+              <select
+                className={inputClass}
+                value={form.status}
+                onChange={(event) => updateField("status", event.target.value as ResidentStatus)}
+              >
+                <option value="approved">Approved</option>
+                <option value="pending">Pending</option>
+                <option value="active">Active resident</option>
+                <option value="ended">Stay ended</option>
+                <option value="canceled">Canceled</option>
+              </select>
+            </label>
             {sourceInquiryId && !form.id && (
               <div className="md:col-span-2">
                 <button
@@ -737,15 +737,12 @@ export default function Admin() {
                 >
                   Reject inquiry
                 </button>
-                <p className="mt-1 text-sm text-body">
-                  This removes it from incoming inquiries and saves it to rejected inquiries.
-                </p>
               </div>
             )}
             <div className="md:col-span-2">
               <h3 className="text-sm font-semibold">Stay documents</h3>
               <p className="mt-1 text-sm text-body">
-                Add a lease and payment receipt for this stay. PDFs are limited to 15 MB. The resident can view them while the stay is active or ended.
+                Add a lease and payment receipt for this stay. PDFs are limited to 15 MB. Residents can view documents for their own stays.
               </p>
               {documentsLoading ? (
                 <p className="mt-3 text-sm text-body">Loading saved documents...</p>
@@ -828,14 +825,10 @@ export default function Admin() {
                 className="min-h-11 rounded-lg bg-terracotta px-5 py-2 font-semibold text-white hover:bg-terracotta-deep disabled:opacity-60"
               >
                 {saving
-                  ? sourceInquiryId && !form.id
-                    ? "Approving..."
-                    : "Saving..."
-                  : sourceInquiryId && !form.id
-                    ? "Approve stay"
-                    : form.id
-                      ? "Save changes"
-                      : "Add stay"}
+                  ? "Saving..."
+                  : form.id || sourceInquiryId
+                    ? "Save changes"
+                    : "Add stay"}
               </button>
               {form.id && (
                 <button
